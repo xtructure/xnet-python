@@ -1,0 +1,35 @@
+[project]
+name = "xnet"
+version = "0.1.0"
+requires-python = ">=3.13"
+
+[project.optional-dependencies]
+notebooks = [
+    "matplotlib>=3.9",
+    "ipywidgets>=8.0",
+    "jupyter>=1.0",
+    "networkx>=3.0",      # network/graph visualization (xneat, oned demo)
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "mypy>=1.10",
+    "ruff>=0.4",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.mypy]
+strict = true
