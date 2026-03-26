@@ -47,13 +47,46 @@ where things stand.
 - Build backend changed from `setuptools.backends.legacy:build` to
   `setuptools.build_meta` (the former not available in the Python 3.14 environment).
 
+### Phase 2a — xsim
+**Source files written:**
+- `src/xnet/xsim/clock.py` — `Phase` (IntEnum), `STANDARD_PHASES`, `SimTime`
+- `src/xnet/xsim/component.py` — `Component` (ABC with phase-dispatch and border hooks)
+- `src/xnet/xsim/border.py` — `Address`, `Border`, `Transform`
+- `src/xnet/xsim/simulation.py` — `Simulation`, `SimulationState`, `SimulationListener`, `IllegalStateError`
+- `src/xnet/xsim/terminator.py` — `Terminator` (ABC), `TickTerminator`, `DataTerminator`
+- `src/xnet/xsim/reporter.py` — `Reporter` (ABC)
+- `src/xnet/xsim/__init__.py` — full public API re-export
+
+**Test files written (105 tests, all passing):**
+- `tests/xsim/test_clock.py`
+- `tests/xsim/test_component.py`
+- `tests/xsim/test_border.py`
+- `tests/xsim/test_simulation.py`
+- `tests/xsim/test_terminator.py`
+- `tests/xsim/test_reporter.py`
+
+**mypy --strict:** clean (7 source files, 0 issues)
+
+**Key design decisions made during this phase:**
+- Java threading (`SimulationThread`, `ReentrantLock`, `Condition`) dropped entirely.
+  `run()` loops synchronously; `step()` executes one full tick and returns.
+- `Phase` is `IntEnum` (not `Enum`) to give natural ordering for `SimTime`'s
+  `order=True` dataclass comparison.
+- `Component.update(time)` dispatches to phase methods; the UPDATE-phase callback
+  is named `do_update()` (not `update()`) to avoid shadowing the dispatcher.
+- `TickTerminator` accesses `sim.tick` directly (no border needed); condition is
+  evaluated in `clean_up()`. When it fires during tick N's CLEAN_UP, `sim.tick`
+  stays at N (the tick counter increments only after all phases complete).
+- GUI (`xsim/gui/` package — Swing) not migrated; visualization deferred to
+  Jupyter notebooks per the plan.
+
 ---
 
 ## Pending phases
 
 | Phase | Module | Status |
 |---|---|---|
-| 2a | xsim | Not started |
+| 2a | xsim | **Complete** |
 | 2b | xevolution | Not started |
 | 3 | xbatch | Not started |
 | 4 | demos (life, arith) | Not started |
