@@ -2,7 +2,7 @@
 
 import pytest
 
-from xnet.xevolution.genome import GENOME_BASE_ID, Genome
+from xnet.xevolution.genome import Genome
 from xnet.xevolution.population import POPULATION_BASE_ID, Population
 from xnet.xutil.id import XId
 

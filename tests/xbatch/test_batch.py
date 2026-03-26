@@ -1,6 +1,5 @@
 """Tests for xnet.xbatch.batch: Batch and BatchGenerator ABCs."""
 
-import pytest
 
 from xnet.xbatch.batch import Batch, BatchGenerator
 from xnet.xsim.simulation import Simulation

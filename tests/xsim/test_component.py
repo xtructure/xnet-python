@@ -1,6 +1,5 @@
 """Tests for xnet.xsim.component: Component phase dispatch and border data."""
 
-import pytest
 
 from xnet.xsim.border import Address, Border
 from xnet.xsim.clock import Phase, SimTime

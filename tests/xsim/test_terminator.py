@@ -183,7 +183,6 @@ def test_data_terminator_target_ids_match_conditions_keys() -> None:
 
 def test_data_terminator_prepare_does_not_pull_data() -> None:
     """DataTerminator overrides prepare() to be a no-op."""
-    sim = Simulation(XId("sim"))
     watch_id = XId("w")
     term = DataTerminator(XId("term"), {watch_id: lambda d: True})  # type: ignore[arg-type]
     # Even if a border is attached, prepare should NOT trigger retrieve_foreign_data

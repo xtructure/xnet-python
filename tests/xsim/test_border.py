@@ -1,9 +1,7 @@
 """Tests for xnet.xsim.border: Address and Border."""
 
-import pytest
 
 from xnet.xsim.border import Address, Border
-from xnet.xsim.clock import Phase, SimTime
 from xnet.xsim.component import Component
 from xnet.xutil.id import XId
 

@@ -5,7 +5,7 @@ import pytest
 from xnet.xsim.border import Address
 from xnet.xsim.clock import Phase, SimTime
 from xnet.xsim.component import Component
-from xnet.xsim.simulation import IllegalStateError, Simulation, SimulationListener, SimulationState
+from xnet.xsim.simulation import IllegalStateError, Simulation, SimulationState
 from xnet.xsim.terminator import TickTerminator
 from xnet.xutil.id import XId
 

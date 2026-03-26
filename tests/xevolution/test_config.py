@@ -27,7 +27,9 @@ def test_config_custom_mutation_probability() -> None:
 
 
 def test_config_termination_condition_stored() -> None:
-    cond = lambda pop: pop.age >= 5
+    def cond(pop: Population) -> bool:
+        return pop.age >= 5
+
     c = EvolutionConfig(population_size=10, termination_condition=cond)
     assert c.termination_condition is cond
 

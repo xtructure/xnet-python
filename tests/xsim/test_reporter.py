@@ -2,7 +2,6 @@
 
 import io
 
-import pytest
 
 from xnet.xsim.border import Address, Border
 from xnet.xsim.clock import Phase, SimTime

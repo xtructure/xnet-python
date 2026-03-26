@@ -7,7 +7,6 @@ import pytest
 from xnet.xevolution.genome import Genome, GENOME_BASE_ID
 from xnet.xevolution.persistence import load_population, write_population
 from xnet.xevolution.population import Population
-from xnet.xutil.id import XId
 
 
 # ---------------------------------------------------------------------------

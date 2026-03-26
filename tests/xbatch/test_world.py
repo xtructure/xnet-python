@@ -4,7 +4,6 @@ import pytest
 
 from xnet.xbatch.world import Actor, ActorBatch, Fitness, World
 from xnet.xsim.border import Address
-from xnet.xsim.clock import SimTime
 from xnet.xsim.component import Component
 from xnet.xbatch.batch import Batch
 from xnet.xsim.simulation import Simulation

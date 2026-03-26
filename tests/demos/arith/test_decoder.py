@@ -1,6 +1,5 @@
 """Tests for xnet.demos.arith.decoder."""
 
-import pytest
 
 from xnet.demos.arith.decoder import (
     EXPRESSION_LENGTH,

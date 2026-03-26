@@ -4,7 +4,6 @@ from xnet.xbatch.batch import Batch, BatchGenerator
 from xnet.xbatch.processor import BatchProcessor
 from xnet.xbatch.supervisor import BatchSupervisor
 from xnet.xsim.simulation import Simulation
-from xnet.xutil.id import XId
 
 
 # ---------------------------------------------------------------------------
@@ -45,7 +44,10 @@ class _CountingGenerator(BatchGenerator):
 def _make_supervisor(max_batches: int) -> tuple[BatchSupervisor, _CountingGenerator]:
     gen = _CountingGenerator()
     proc = BatchProcessor()
-    cond = lambda g: g.batches_generated >= max_batches
+
+    def cond(g: _CountingGenerator) -> bool:
+        return g.batches_generated >= max_batches
+
     sup = BatchSupervisor(proc, cond)
     return sup, gen
 

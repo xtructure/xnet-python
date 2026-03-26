@@ -1,9 +1,8 @@
 """Tests for xnet.demos.life.grid: Grid and POPULATION_ID."""
 
-import pytest
 
 from xnet.demos.life.grid import POPULATION_ID, Grid, _coord_id
-from xnet.demos.life.square import Square, State
+from xnet.demos.life.square import State
 from xnet.xsim.component import Component
 from xnet.xutil.id import XId
 

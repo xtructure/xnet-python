@@ -1,6 +1,6 @@
 """Tests for xnet.demos.life.sim: make_life_sim."""
 
-from xnet.demos.life.grid import Grid, POPULATION_ID, _coord_id
+from xnet.demos.life.grid import Grid
 from xnet.demos.life.sim import (
     BOTTOM_GRID_ID,
     TOP_GRID_ID,

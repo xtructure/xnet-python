@@ -1,6 +1,5 @@
 """Tests for xnet.demos.life.square: State, Square."""
 
-import pytest
 
 from xnet.demos.life.square import Square, State
 
