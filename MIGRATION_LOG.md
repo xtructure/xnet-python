@@ -192,6 +192,22 @@ where things stand.
 - `LifeSim` Java class (extends `AbstractStandardXSimulation`) replaced by plain
   `make_life_sim()` factory function returning a `Simulation`.
 
+### Phase 5 — Harden
+**Scope:** full `mypy --strict` + `ruff check` across all 36 source files and all test files.
+
+**Issues fixed (all in test files):**
+- 18 unused imports removed by `ruff --fix`
+- 2 assigned lambda expressions rewritten as named `def` (E731) in
+  `tests/xbatch/test_supervisor.py` and `tests/xevolution/test_config.py`
+- 1 unused local variable removed in `tests/xsim/test_terminator.py` (F841)
+- `Population` import restored in `test_config.py` after ruff auto-removal
+  (needed for the new `def cond(pop: Population)` annotation)
+
+**Final state:**
+- `mypy --strict`: 36 source files, 0 issues
+- `ruff check`: all checks passed
+- `pytest`: 497 tests, 0 failures
+
 ---
 
 ## Pending phases
@@ -202,7 +218,7 @@ where things stand.
 | 2b | xevolution | **Complete** |
 | 3 | xbatch | **Complete** |
 | 4 | demos (life, arith) | **Complete** |
-| 5 | Harden (full type check, ruff clean) | Not started |
+| 5 | Harden (full type check, ruff clean) | **Complete** |
 | — | xart | Deferred — requires Java 8 build for golden fixtures |
 | — | art/oned demos | Deferred with xart |
 | — | xneat | Covered by separate plan (migration_plan_neat.md) |
