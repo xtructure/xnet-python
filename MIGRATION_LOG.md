@@ -80,6 +80,118 @@ where things stand.
 - GUI (`xsim/gui/` package — Swing) not migrated; visualization deferred to
   Jupyter notebooks per the plan.
 
+### Phase 2b — xevolution
+**Source files written:**
+- `src/xnet/xevolution/genome.py` — `Genome`, `GENOME_BASE_ID`
+- `src/xnet/xevolution/population.py` — `Population`, `POPULATION_BASE_ID`
+- `src/xnet/xevolution/config.py` — `EvolutionConfig` (frozen dataclass)
+- `src/xnet/xevolution/operator.py` — `MutateOperator`, `CrossoverOperator` ABCs,
+  `OperatorSelecter` (roulette wheel with removal-until-reset), `GenomeFactory`,
+  `CopyMutateOperator`, `CopyCrossoverOperator`, `OperationFailed`
+- `src/xnet/xevolution/evolution.py` — `GenomeDecoder`, `EvaluationStrategy`,
+  `SurvivalFilter`, `SimpleGenerationalSurvivalFilter`, `ReproductionStrategy`,
+  `EvolutionStrategy`
+- `src/xnet/xevolution/persistence.py` — JSON population serialisation/deserialisation
+- `src/xnet/xevolution/__init__.py` — full public API re-export
+
+**Test files written (115 tests, all passing):**
+- `tests/xevolution/test_genome.py`
+- `tests/xevolution/test_population.py`
+- `tests/xevolution/test_config.py`
+- `tests/xevolution/test_operator.py`
+- `tests/xevolution/test_evolution.py`
+- `tests/xevolution/test_persistence.py`
+
+**mypy --strict:** clean (24 source files, 0 issues)
+
+**Key design decisions made during this phase:**
+- Java's `ValueMap`/`XValId` attribute system collapsed to direct fields on `Genome`
+  (`fitness`, `complexity`, `eval_count`, `age`, `death_mark`). No dynamic attribute map.
+- Java's `GeneticsFactory<D>` replaced by `GenomeFactory = Callable[[int, object], Genome]`.
+- Java's `EvolutionFieldMap` + `AbstractEvolutionConfiguration` collapsed to
+  `EvolutionConfig` frozen dataclass with `population_size`, `mutation_probability`,
+  `termination_condition`.
+- Java's `Condition.isSatisfiedBy(strategy)` / `isSatisfiedBy(population)` replaced by
+  `EvolutionStrategy.is_terminated(population)` — subclasses override for custom logic.
+- XML persistence replaced with JSON; files named `Population{age}.json` (was `.xml`).
+- Java's threading (`ReentrantLock`, etc.) not present in xevolution; no changes needed.
+- `AbstractSurvivalFilter.markDeadGenomes` default (mark all) implemented as
+  `SimpleGenerationalSurvivalFilter` concrete class.
+- `GeneticsObject.ByAttribute` Comparator replaced by plain `sorted(..., key=...)`.
+- Java's `incrementEvaluationCount` is NOT called in `evaluate_population` (faithful to Java).
+- `OperatorSelecter.select()` removes the selected operator from the available pool
+  until `reset()` is called — prevents the same operator from dominating one round.
+
+### Phase 3 — xbatch
+**Source files written:**
+- `src/xnet/xbatch/batch.py` — `Batch`, `BatchGenerator` ABCs
+- `src/xnet/xbatch/processor.py` — `BatchProcessor` (synchronous)
+- `src/xnet/xbatch/supervisor.py` — `BatchSupervisor`
+- `src/xnet/xbatch/world.py` — `Actor`, `World`, `Fitness`, `ActorBatch` ABCs
+- `src/xnet/xbatch/__init__.py` — full public API re-export
+
+**Test files written (38 tests, all passing):**
+- `tests/xbatch/test_batch.py`
+- `tests/xbatch/test_processor.py`
+- `tests/xbatch/test_supervisor.py`
+- `tests/xbatch/test_world.py`
+
+**mypy --strict:** clean (5 source files, 0 issues)
+
+**Key design decisions made during this phase:**
+- Java's multi-threaded `XBatchProcessorImpl` (ReentrantLock, Condition, Thread) replaced
+  with a simple synchronous loop: `while batch.has_more_simulations(): sim.init(); sim.run()`.
+- `blocking` parameter from Java's `XBatchProcessor.start(batch, blocking)` dropped —
+  synchronous execution is always blocking.
+- Java's `Condition.isSatisfiedBy(object)` in `XBatchSupervisorImpl` replaced with
+  `Callable[[BatchGenerator], bool]`.
+- `Actor`, `World`, `Fitness` migrate as ABCs extending `Component` (from xsim).
+  `ActorBatch` extends `Batch`. The Java Phase generic `<F>` is dropped.
+- `ActorFactory`, `WorldFactory`, `FitnessFactory` nested interfaces not migrated;
+  replaced by plain `Callable[[XId], Actor/World/Fitness]` at point of use.
+
+### Phase 4 — demos (arith + life)
+**Source files written:**
+- `src/xnet/demos/arith/decoder.py` — `Op` enum (PLUS/MINUS/TIMES/DIVIDE), `decode()`,
+  `translate()`, `to_number()`, `to_op()`. `EXPRESSION_LENGTH = 58`.
+- `src/xnet/demos/arith/operators.py` — `ArithMutateOperator` (per-bit flip at configurable
+  rate), `ArithCrossoverOperator` (single-point crossover, 50/50 half selection).
+- `src/xnet/demos/arith/experiment.py` — `ArithDecoder` (fitness = 1/(1+|target−result|),
+  0 on div-by-zero), `make_genome_factory()`, `make_arith_strategy()`, `make_population()`,
+  `run_arith()`.
+- `src/xnet/demos/arith/__init__.py` — full public API re-export.
+- `src/xnet/demos/life/square.py` — `State` enum (POPULATED/UNPOPULATED), `Square` with
+  `calculate()` (snapshot neighbours) and `update(external=0)` (23/3 rule).
+- `src/xnet/demos/life/grid.py` — `Grid(Component)` combining Java's `AbstractGrid` +
+  `ComponentGrid`; `Grid.random()` and `Grid.from_states()` constructors; `POPULATION_ID`.
+- `src/xnet/demos/life/sim.py` — `make_life_sim()` building two grids connected by a
+  shared-edge `Border` (bottom row of TOP ↔ top row of BOTTOM, 3-wide diagonal).
+- `src/xnet/demos/life/__init__.py` — full public API re-export.
+
+**Test files written (88 tests, all passing):**
+- `tests/demos/arith/test_decoder.py`
+- `tests/demos/arith/test_operators.py`
+- `tests/demos/life/test_square.py`
+- `tests/demos/life/test_grid.py`
+- `tests/demos/life/test_sim.py`
+
+**mypy --strict:** clean (9 source files, 0 issues)
+
+**Key design decisions made during this phase:**
+- Java's `AbstractGrid` + `ComponentGrid` inner `GridDelegate` collapsed to a single
+  `Grid(Component)` class with `Grid.random()` / `Grid.from_states()` classmethods.
+- `from_states` is row-major (`states[y][x]`), matching Java's serialisation convention;
+  internal storage is column-major (`_squares[x][y]`), matching Java's `_squares[x][y]`.
+- Border data is accumulated as integer counts in `add_foreign_data()` and consumed in
+  `do_update()` then cleared — faithful to Java's `setData()` / `updateAfterHook()` cycle.
+- `Op.DIVIDE.apply` uses `int(x / y)` (truncate toward zero) to match Java integer division.
+- `ArithEvolutionStrategy` subclasses `EvolutionStrategy` with no override needed; the
+  base class `report()` handles optional JSON persistence via `output_dir`.
+- GUI components (`ComponentGridVisualization`, `LifeGuiDemo`) not migrated; visualisation
+  deferred to Jupyter notebooks per the plan.
+- `LifeSim` Java class (extends `AbstractStandardXSimulation`) replaced by plain
+  `make_life_sim()` factory function returning a `Simulation`.
+
 ---
 
 ## Pending phases
@@ -87,9 +199,9 @@ where things stand.
 | Phase | Module | Status |
 |---|---|---|
 | 2a | xsim | **Complete** |
-| 2b | xevolution | Not started |
-| 3 | xbatch | Not started |
-| 4 | demos (life, arith) | Not started |
+| 2b | xevolution | **Complete** |
+| 3 | xbatch | **Complete** |
+| 4 | demos (life, arith) | **Complete** |
 | 5 | Harden (full type check, ruff clean) | Not started |
 | — | xart | Deferred — requires Java 8 build for golden fixtures |
 | — | art/oned demos | Deferred with xart |
