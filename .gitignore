@@ -6,4 +6,7 @@ __pycache__/
 *.pyc
 *.pyo
 *.egg-info/
+**/.DS_Store
+**/.ipynb_checkpoints/
+MIGRATION_LOG.md
 
